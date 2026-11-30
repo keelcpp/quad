@@ -52,84 +52,101 @@ using BatchFn2C = FunctionRef<bool(ArrayRef<f64> xs, ArrayRef<f64> ys, MutArrayR
 using Fn3 = FunctionRef<f64(f64, f64, f64)>;
 using Fn3C = FunctionRef<c64(f64, f64, f64)>;
 
+/// Single-panel (non-adaptive) 15-point Gauss-Kronrod integral over [a, b].
+[[nodiscard]] Result<f64> integral_gk15(Fn1 fn, f64 a, f64 b);
+[[nodiscard]] Result<c64> integral_gk15_c64(Fn1C fn, f64 a, f64 b);
+
 /// Adaptive 15-point Gauss-Kronrod definite integral over [a, b] (real integrand).
-Result<f64> integral(Fn1 fn, f64 a, f64 b, f64 abs_tol = 1e-10, i32 max_depth = 20);
+[[nodiscard]] Result<f64> integral(Fn1 fn, f64 a, f64 b, f64 abs_tol = 1e-10, i32 max_depth = 20);
 
 /// Adaptive 15-point Gauss-Kronrod definite integral over [a, b] (complex integrand).
-Result<c64> integral_c64(Fn1C fn, f64 a, f64 b, f64 abs_tol = 1e-10, i32 max_depth = 20);
+[[nodiscard]] Result<c64> integral_c64(Fn1C fn, f64 a, f64 b, f64 abs_tol = 1e-10,
+                                       i32 max_depth = 20);
 
 /// Adaptive 2D tensor-product 15x15 Gauss-Kronrod integral over [a, b] x [c, d] (real).
-Result<f64> integral2(Fn2 fn, f64 a, f64 b, f64 c, f64 d, f64 abs_tol = 1e-10, i32 max_depth = 18);
+[[nodiscard]] Result<f64> integral2(Fn2 fn, f64 a, f64 b, f64 c, f64 d, f64 abs_tol = 1e-10,
+                                    i32 max_depth = 18);
 
 /// Adaptive 2D tensor-product 15x15 Gauss-Kronrod integral over [a, b] x [c, d] (complex).
-Result<c64> integral2_c64(Fn2C fn, f64 a, f64 b, f64 c, f64 d, f64 abs_tol = 1e-10,
-                          i32 max_depth = 18);
+[[nodiscard]] Result<c64> integral2_c64(Fn2C fn, f64 a, f64 b, f64 c, f64 d, f64 abs_tol = 1e-10,
+                                        i32 max_depth = 18);
 
 /// Adaptive 2D tensor-product 15x15 Gauss-Kronrod integral with an optional
 /// 225-point vectorized batch evaluator and a scalar fallback (complex).
-Result<c64> integral2_batch_c64(BatchFn2C batch_fn, Fn2C scalar_fn, f64 a, f64 b, f64 c, f64 d,
-                                f64 abs_tol = 1e-10, i32 max_depth = 18);
+[[nodiscard]] Result<c64> integral2_batch_c64(BatchFn2C batch_fn, Fn2C scalar_fn, f64 a, f64 b,
+                                              f64 c, f64 d, f64 abs_tol = 1e-10,
+                                              i32 max_depth = 18);
 
 /// Adaptive 3D nested Gauss-Kronrod integral over [a, b] x [c, d] x [e, f] (real).
-Result<f64> integral3(Fn3 fn, f64 a, f64 b, f64 c, f64 d, f64 e, f64 f, f64 abs_tol = 1e-10,
-                      i32 max_depth_outer = 20, i32 max_depth_inner = 18);
+[[nodiscard]] Result<f64> integral3(Fn3 fn, f64 a, f64 b, f64 c, f64 d, f64 e, f64 f,
+                                    f64 abs_tol = 1e-10, i32 max_depth_outer = 20,
+                                    i32 max_depth_inner = 18);
 
 /// Adaptive 3D nested Gauss-Kronrod integral over [a, b] x [c, d] x [e, f] (complex).
-Result<c64> integral3_c64(Fn3C fn, f64 a, f64 b, f64 c, f64 d, f64 e, f64 f, f64 abs_tol = 1e-10,
-                          i32 max_depth_outer = 20, i32 max_depth_inner = 18);
+[[nodiscard]] Result<c64> integral3_c64(Fn3C fn, f64 a, f64 b, f64 c, f64 d, f64 e, f64 f,
+                                        f64 abs_tol = 1e-10, i32 max_depth_outer = 20,
+                                        i32 max_depth_inner = 18);
 
 // ============================================================================
 // Discrete Trapezoidal Integration (real & complex, contiguous & strided)
 // ============================================================================
 
-/// Contiguous trapezoidal integral with unit spacing (dx = 1).
-[[nodiscard]] f64 trapz(ArrayRef<f64> y) noexcept;
-[[nodiscard]] c64 trapz(ArrayRef<c64> y) noexcept;
+/// Contiguous trapezoidal integral with uniform spacing `dx` (default `1.0`).
+[[nodiscard]] f64 trapz(ArrayRef<f64> y, f64 dx = 1.0) noexcept;
+[[nodiscard]] c64 trapz(ArrayRef<c64> y, f64 dx = 1.0) noexcept;
 
 /// Contiguous trapezoidal integral with explicit coordinates `x` (`x.size() == y.size()`).
-Result<f64> trapz(ArrayRef<f64> y, ArrayRef<f64> x) noexcept;
-Result<c64> trapz(ArrayRef<c64> y, ArrayRef<f64> x) noexcept;
+[[nodiscard]] Result<f64> trapz(ArrayRef<f64> x, ArrayRef<f64> y) noexcept;
+[[nodiscard]] Result<c64> trapz(ArrayRef<f64> x, ArrayRef<c64> y) noexcept;
 
-/// Strided trapezoidal integral with unit spacing (dx = 1).
-[[nodiscard]] f64 trapz_strided(StridedVecRef<f64> y) noexcept;
-[[nodiscard]] c64 trapz_strided(StridedVecRef<c64> y) noexcept;
+/// Strided trapezoidal integral with uniform spacing `dx` (default `1.0`).
+[[nodiscard]] f64 trapz_strided(StridedVecRef<f64> y, f64 dx = 1.0) noexcept;
+[[nodiscard]] c64 trapz_strided(StridedVecRef<c64> y, f64 dx = 1.0) noexcept;
 
 /// Strided trapezoidal integral with explicit coordinates `x` (`x.size() == y.size()`).
-Result<f64> trapz_strided(StridedVecRef<f64> y, StridedVecRef<f64> x) noexcept;
-Result<c64> trapz_strided(StridedVecRef<c64> y, StridedVecRef<f64> x) noexcept;
+[[nodiscard]] Result<f64> trapz_strided(StridedVecRef<f64> x, StridedVecRef<f64> y) noexcept;
+[[nodiscard]] Result<c64> trapz_strided(StridedVecRef<f64> x, StridedVecRef<c64> y) noexcept;
 
-/// Contiguous cumulative trapezoidal integral (`dst.size() >= y.size()`, alias-safe).
-Error cumtrapz(ArrayRef<f64> y, MutArrayRef<f64> dst) noexcept;
-Error cumtrapz(ArrayRef<c64> y, MutArrayRef<c64> dst) noexcept;
-Error cumtrapz(ArrayRef<f64> y, ArrayRef<f64> x, MutArrayRef<f64> dst) noexcept;
-Error cumtrapz(ArrayRef<c64> y, ArrayRef<f64> x, MutArrayRef<c64> dst) noexcept;
+/// Contiguous cumulative trapezoidal integral (`out.size() >= y.size()`, alias-safe).
+[[nodiscard]] Error cumtrapz(ArrayRef<f64> y, MutArrayRef<f64> out) noexcept;
+[[nodiscard]] Error cumtrapz(ArrayRef<f64> y, f64 dx, MutArrayRef<f64> out) noexcept;
+[[nodiscard]] Error cumtrapz(ArrayRef<c64> y, MutArrayRef<c64> out) noexcept;
+[[nodiscard]] Error cumtrapz(ArrayRef<c64> y, f64 dx, MutArrayRef<c64> out) noexcept;
+[[nodiscard]] Error cumtrapz(ArrayRef<f64> x, ArrayRef<f64> y, MutArrayRef<f64> out) noexcept;
+[[nodiscard]] Error cumtrapz(ArrayRef<f64> x, ArrayRef<c64> y, MutArrayRef<c64> out) noexcept;
 
-/// Strided cumulative trapezoidal integral (`dst.size() >= y.size()`, alias-safe).
-Error cumtrapz_strided(StridedVecRef<f64> y, MutStridedVecRef<f64> dst) noexcept;
-Error cumtrapz_strided(StridedVecRef<c64> y, MutStridedVecRef<c64> dst) noexcept;
-Error cumtrapz_strided(StridedVecRef<f64> y, StridedVecRef<f64> x,
-                       MutStridedVecRef<f64> dst) noexcept;
-Error cumtrapz_strided(StridedVecRef<c64> y, StridedVecRef<f64> x,
-                       MutStridedVecRef<c64> dst) noexcept;
+/// Strided cumulative trapezoidal integral (`out.size() >= y.size()`, alias-safe).
+[[nodiscard]] Error cumtrapz_strided(StridedVecRef<f64> y, MutStridedVecRef<f64> out) noexcept;
+[[nodiscard]] Error cumtrapz_strided(StridedVecRef<f64> y, f64 dx,
+                                     MutStridedVecRef<f64> out) noexcept;
+[[nodiscard]] Error cumtrapz_strided(StridedVecRef<c64> y, MutStridedVecRef<c64> out) noexcept;
+[[nodiscard]] Error cumtrapz_strided(StridedVecRef<c64> y, f64 dx,
+                                     MutStridedVecRef<c64> out) noexcept;
+[[nodiscard]] Error cumtrapz_strided(StridedVecRef<f64> x, StridedVecRef<f64> y,
+                                     MutStridedVecRef<f64> out) noexcept;
+[[nodiscard]] Error cumtrapz_strided(StridedVecRef<f64> x, StridedVecRef<c64> y,
+                                     MutStridedVecRef<c64> out) noexcept;
 
 // ============================================================================
 // Finite-Difference Calculus (gradient, del2)
 // ============================================================================
 
-/// Contiguous 1D gradient (`dst.size() >= src.size()`, alias-safe).
-Error gradient_1d(ArrayRef<f64> src, MutArrayRef<f64> dst) noexcept;
-Error gradient_1d(ArrayRef<f64> src, f64 h, MutArrayRef<f64> dst) noexcept;
+/// Contiguous 1D gradient (`out.size() >= src.size()`, alias-safe).
+[[nodiscard]] Error gradient_1d(ArrayRef<f64> src, MutArrayRef<f64> out) noexcept;
+[[nodiscard]] Error gradient_1d(ArrayRef<f64> src, f64 h, MutArrayRef<f64> out) noexcept;
 
-/// Strided 1D gradient (`dst.size() >= src.size()`, alias-safe).
-Error gradient_strided(StridedVecRef<f64> src, MutStridedVecRef<f64> dst) noexcept;
-Error gradient_strided(StridedVecRef<f64> src, f64 h, MutStridedVecRef<f64> dst) noexcept;
+/// Strided 1D gradient (`out.size() >= src.size()`, alias-safe).
+[[nodiscard]] Error gradient_strided(StridedVecRef<f64> src, MutStridedVecRef<f64> out) noexcept;
+[[nodiscard]] Error gradient_strided(StridedVecRef<f64> src, f64 h,
+                                     MutStridedVecRef<f64> out) noexcept;
 
-/// Contiguous 1D discrete-Laplacian term (`dst.size() >= src.size()`, alias-safe).
-Error del2_1d(ArrayRef<f64> src, MutArrayRef<f64> dst) noexcept;
-Error del2_1d(ArrayRef<f64> src, f64 h, MutArrayRef<f64> dst) noexcept;
+/// Contiguous 1D discrete-Laplacian term (`out.size() >= src.size()`, alias-safe).
+[[nodiscard]] Error del2_1d(ArrayRef<f64> src, MutArrayRef<f64> out) noexcept;
+[[nodiscard]] Error del2_1d(ArrayRef<f64> src, f64 h, MutArrayRef<f64> out) noexcept;
 
-/// Strided 1D discrete-Laplacian term (`dst.size() >= src.size()`, alias-safe).
-Error del2_strided(StridedVecRef<f64> src, MutStridedVecRef<f64> dst) noexcept;
-Error del2_strided(StridedVecRef<f64> src, f64 h, MutStridedVecRef<f64> dst) noexcept;
+/// Strided 1D discrete-Laplacian term (`out.size() >= src.size()`, alias-safe).
+[[nodiscard]] Error del2_strided(StridedVecRef<f64> src, MutStridedVecRef<f64> out) noexcept;
+[[nodiscard]] Error del2_strided(StridedVecRef<f64> src, f64 h,
+                                 MutStridedVecRef<f64> out) noexcept;
 
 } // namespace keel::quad

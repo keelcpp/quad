@@ -47,8 +47,19 @@ void test_integral_1d() {
             return keel::kNaN;
         },
         0.0, 1.0);
-    check(rnan.is_ok() && keel::is_nan(rnan.value()) && nan_evals == 15,
-          "NaN integrand stops immediately");
+    check(rnan.error() == keel::ErrorCode::InvalidArgument && nan_evals == 1,
+          "NaN integrand returns InvalidArgument immediately");
+
+    auto rnc = keel::quad::integral([](keel::f64 x) { return keel::sin(100.0 * x); }, 0.0, 1.0,
+                                    1e-14, 0);
+    check(rnc.error() == keel::ErrorCode::NotConverged, "unconverged integral -> NotConverged");
+    check(keel::quad::integral([](keel::f64 x) { return x; }, 0.0, 1.0, 1e-10, -1).error() ==
+              keel::ErrorCode::InvalidArgument,
+          "negative max_depth -> InvalidArgument");
+
+    auto rgk = keel::quad::integral_gk15([](keel::f64 x) { return 3.0 * x * x; }, 0.0, 2.0);
+    check(rgk.is_ok(), "integral_gk15 ok");
+    check_near(rgk.value(), 8.0, 1e-14, "integral_gk15 exact cubic");
 
     check(!keel::quad::integral(nullptr, 0.0, 1.0).is_ok(), "null callback");
     check(!keel::quad::integral([](keel::f64 x) { return x; }, 0.0, keel::kInf).is_ok(),
@@ -99,21 +110,22 @@ void test_integral_2d_and_3d() {
 void test_trapz_and_cumtrapz() {
     const keel::f64 x[4] = {0.0, 1.0, 3.0, 6.0};
     const keel::f64 y[4] = {1.0, 2.0, 4.0, 7.0};
-    auto t_nu = keel::quad::trapz(y, x);
+    auto t_nu = keel::quad::trapz(x, y);
     check(t_nu.is_ok(), "trapz nonuniform ok");
     check_near(t_nu.value(), 24.0, 1e-14, "trapz nonuniform");
     check_near(keel::quad::trapz(y), 10.0, 1e-14, "trapz unit");
-    check(!keel::quad::trapz(y, keel::ArrayRef<keel::f64>(x, 3)).is_ok(), "trapz mismatched x");
+    check_near(keel::quad::trapz(y, 0.5), 5.0, 1e-14, "trapz dx=0.5");
+    check(!keel::quad::trapz(keel::ArrayRef<keel::f64>(x, 3), y).is_ok(), "trapz mismatched x");
 
     keel::f64 out[4] = {};
-    check(keel::quad::cumtrapz(y, x, out).is_ok(), "cumtrapz ok");
+    check(keel::quad::cumtrapz(x, y, out).is_ok(), "cumtrapz ok");
     check_near(out[0], 0.0, 1e-14, "cumtrapz[0]");
     check_near(out[1], 1.5, 1e-14, "cumtrapz[1]");
     check_near(out[2], 7.5, 1e-14, "cumtrapz[2]");
     check_near(out[3], 24.0, 1e-14, "cumtrapz[3]");
 
     keel::f64 ip[4] = {1.0, 2.0, 4.0, 7.0};
-    check(keel::quad::cumtrapz(ip, x, ip).is_ok(), "cumtrapz in-place ok");
+    check(keel::quad::cumtrapz(x, ip, ip).is_ok(), "cumtrapz in-place ok");
     for (keel::usize i = 0; i < 4; ++i) {
         check_near(ip[i], out[i], 1e-14, "cumtrapz in-place");
     }
@@ -211,10 +223,10 @@ void dump_reference() {
 
     const keel::f64 tx[6] = {0.0, 0.3, 0.9, 1.4, 2.2, 3.0};
     const keel::f64 ty[6] = {1.0, 1.4, 2.1, 0.7, -0.5, 1.8};
-    keel::println("trapz_nonunif: %.17g", keel::quad::trapz(ty, tx).value());
+    keel::println("trapz_nonunif: %.17g", keel::quad::trapz(tx, ty).value());
     keel::println("trapz_unif: %.17g", keel::quad::trapz(ty));
     keel::f64 ct[6] = {};
-    (void)keel::quad::cumtrapz(ty, tx, ct);
+    (void)keel::quad::cumtrapz(tx, ty, ct);
     dump_f64_array("cumtrapz_nonunif", ct);
 
     const keel::f64 gy[7] = {0.0, 0.125, 1.0, 3.375, 8.0, 15.625, 27.0};
