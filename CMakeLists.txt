@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 project(keel_quad VERSION 1.0.0 LANGUAGES CXX)
 
 option(KEEL_QUAD_NO_EXCEPTIONS_RTTI "Compile keel_quad without C++ exceptions and RTTI" OFF)
+option(KEEL_QUAD_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in keel_quad" ${PROJECT_IS_TOP_LEVEL})
 option(KEEL_QUAD_BUILD_TESTS "Build keel_quad unit tests and header purity checks" ${PROJECT_IS_TOP_LEVEL})
 
 if(NOT TARGET keel::keel)
@@ -18,7 +19,7 @@ if(NOT TARGET keel::keel)
     FetchContent_Declare(
         keel
         GIT_REPOSITORY https://github.com/keelcpp/keel.git
-        GIT_TAG        9e165f4b9004d8b46dd15a683b9b7d192bcc7843
+        GIT_TAG        befcdeb5e42861791535c3a22948cf14f3b50241
     )
     FetchContent_MakeAvailable(keel)
 endif()
@@ -44,7 +45,6 @@ target_include_directories(keel_quad PUBLIC
 )
 
 if(MSVC)
-    target_compile_options(keel_quad PRIVATE /W4 /utf-8)
     if(KEEL_QUAD_NO_EXCEPTIONS_RTTI)
         string(REGEX REPLACE "/EH[a-z]+" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
         string(REGEX REPLACE "/GR" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
@@ -52,7 +52,6 @@ if(MSVC)
         target_compile_definitions(keel_quad PUBLIC _HAS_EXCEPTIONS=0)
     endif()
 else()
-    target_compile_options(keel_quad PRIVATE -Wall -Wextra -Wpedantic)
     if(KEEL_QUAD_NO_EXCEPTIONS_RTTI)
         target_compile_options(keel_quad PUBLIC -fno-exceptions -fno-rtti)
     endif()
@@ -62,17 +61,20 @@ if(KEEL_QUAD_BUILD_TESTS)
     enable_testing()
 endif()
 
-if(COMMAND keel_enforce_guidelines)
-    keel_enforce_guidelines(keel_quad
-        SCOPE ALL
-        BAN_RAW_INTS ALL
-        BAN_RAW_FLOATS ALL
-        HEADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include"
-        STANDALONE_HEADERS ${KEEL_QUAD_BUILD_TESTS}
-        TEST_NAME test_guidelines_headers
-        WARNINGS OFF
-    )
-endif()
+keel_enforce_guidelines(keel_quad
+    SCOPE ALL
+    BAN_STL ON
+    BAN_RAW_INTS ALL
+    BAN_RAW_FLOATS ALL
+    BAN_ARITHMETIC_STATIC_CAST ALL
+    ALLOW_STDEXCEPT OFF
+    HEADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    SCAN_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    STANDALONE_HEADERS ${KEEL_QUAD_BUILD_TESTS}
+    TEST_NAME test_guidelines_headers
+    WARNINGS ON
+    WARNINGS_AS_ERRORS ${KEEL_QUAD_WARNINGS_AS_ERRORS}
+)
 
 include(CMakePackageConfigHelpers)
 install(TARGETS keel_quad EXPORT keel_quadTargets
@@ -107,19 +109,16 @@ if(KEEL_QUAD_BUILD_TESTS)
 
     add_executable(test_quad tests/test_quad.cpp)
     target_link_libraries(test_quad PRIVATE keel::quad)
-    if(MSVC)
-        target_compile_options(test_quad PRIVATE /W4 /utf-8)
-    else()
-        target_compile_options(test_quad PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-    if(COMMAND keel_enforce_guidelines)
-        keel_enforce_guidelines(test_quad
-            SCOPE ALL
-            BAN_RAW_INTS ALL
-            BAN_RAW_FLOATS ALL
-            WARNINGS OFF
-        )
-    endif()
+    keel_enforce_guidelines(test_quad
+        SCOPE ALL
+        BAN_STL ON
+        BAN_RAW_INTS ALL
+        BAN_RAW_FLOATS ALL
+        BAN_ARITHMETIC_STATIC_CAST ALL
+        ALLOW_STDEXCEPT OFF
+        WARNINGS ON
+        WARNINGS_AS_ERRORS ${KEEL_QUAD_WARNINGS_AS_ERRORS}
+    )
     add_test(NAME test_quad COMMAND test_quad)
 
     get_target_property(KEEL_CORE_INC_DIRS keel::keel INTERFACE_INCLUDE_DIRECTORIES)
