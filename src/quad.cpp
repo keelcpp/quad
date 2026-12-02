@@ -1,6 +1,8 @@
-#include "keel/quad.h"
+#include "stem/quad.h"
 
-namespace keel::quad {
+using namespace keel;
+
+namespace stem::quad {
 
 namespace {
 
@@ -735,4 +737,4 @@ Error del2_1d(ArrayRef<f64> src, f64 h, MutArrayRef<f64> out) noexcept {
                         MutStridedVecRef<f64>(out, src.size(), 1));
 }
 
-} // namespace keel::quad
+} // namespace stem::quad

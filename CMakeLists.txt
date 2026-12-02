@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.21)
-project(keel_quad VERSION 1.0.0 LANGUAGES CXX)
+project(stem_quad VERSION 1.0.0 LANGUAGES CXX)
 
-option(KEEL_QUAD_NO_EXCEPTIONS_RTTI "Compile keel_quad without C++ exceptions and RTTI" OFF)
-option(KEEL_QUAD_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in keel_quad" ${PROJECT_IS_TOP_LEVEL})
-option(KEEL_QUAD_BUILD_TESTS "Build keel_quad unit tests and header purity checks" ${PROJECT_IS_TOP_LEVEL})
+option(STEM_QUAD_NO_EXCEPTIONS_RTTI "Compile stem_quad without C++ exceptions and RTTI" OFF)
+option(STEM_QUAD_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in stem_quad" ${PROJECT_IS_TOP_LEVEL})
+option(STEM_QUAD_BUILD_TESTS "Build stem_quad unit tests and header purity checks" ${PROJECT_IS_TOP_LEVEL})
 
 if(NOT TARGET keel::keel)
     find_package(keel QUIET CONFIG)
@@ -12,103 +12,106 @@ if(NOT TARGET keel::keel)
     include(FetchContent)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../keel/CMakeLists.txt" AND NOT DEFINED FETCHCONTENT_SOURCE_DIR_KEEL)
         set(FETCHCONTENT_SOURCE_DIR_KEEL "${CMAKE_CURRENT_SOURCE_DIR}/../keel" CACHE PATH "Local keel checkout")
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../keelcpp/keel/CMakeLists.txt" AND NOT DEFINED FETCHCONTENT_SOURCE_DIR_KEEL)
+        set(FETCHCONTENT_SOURCE_DIR_KEEL "${CMAKE_CURRENT_SOURCE_DIR}/../../keelcpp/keel" CACHE PATH "Local keel checkout")
     endif()
-    if(KEEL_QUAD_NO_EXCEPTIONS_RTTI)
+    if(STEM_QUAD_NO_EXCEPTIONS_RTTI)
         set(KEEL_NO_EXCEPTIONS_RTTI ON CACHE BOOL "" FORCE)
     endif()
     FetchContent_Declare(
         keel
         GIT_REPOSITORY https://github.com/keelcpp/keel.git
-        GIT_TAG        befcdeb5e42861791535c3a22948cf14f3b50241
+        GIT_TAG        4d7151744f7963edfaf5bb50a701efac344f769e
     )
     FetchContent_MakeAvailable(keel)
 endif()
 
-add_library(keel_quad STATIC
+add_library(stem_quad STATIC
     src/quad.cpp
 )
-add_library(keel::quad ALIAS keel_quad)
+add_library(stem::quad ALIAS stem_quad)
 
-target_link_libraries(keel_quad PUBLIC keel::keel)
+target_link_libraries(stem_quad PUBLIC keel::keel)
 
-target_compile_features(keel_quad PUBLIC cxx_std_20)
-set_target_properties(keel_quad PROPERTIES
+target_compile_features(stem_quad PUBLIC cxx_std_20)
+set_target_properties(stem_quad PROPERTIES
     CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON
     CXX_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
 )
 
-target_include_directories(keel_quad PUBLIC
+target_include_directories(stem_quad PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
 
 if(MSVC)
-    if(KEEL_QUAD_NO_EXCEPTIONS_RTTI)
+    if(STEM_QUAD_NO_EXCEPTIONS_RTTI)
         string(REGEX REPLACE "/EH[a-z]+" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
         string(REGEX REPLACE "/GR" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-        target_compile_options(keel_quad PUBLIC /EHs-c- /GR-)
-        target_compile_definitions(keel_quad PUBLIC _HAS_EXCEPTIONS=0)
+        target_compile_options(stem_quad PUBLIC /EHs-c- /GR-)
+        target_compile_definitions(stem_quad PUBLIC _HAS_EXCEPTIONS=0)
     endif()
 else()
-    if(KEEL_QUAD_NO_EXCEPTIONS_RTTI)
-        target_compile_options(keel_quad PUBLIC -fno-exceptions -fno-rtti)
+    if(STEM_QUAD_NO_EXCEPTIONS_RTTI)
+        target_compile_options(stem_quad PUBLIC -fno-exceptions -fno-rtti)
     endif()
 endif()
 
-if(KEEL_QUAD_BUILD_TESTS)
+if(STEM_QUAD_BUILD_TESTS)
     enable_testing()
 endif()
 
-keel_enforce_guidelines(keel_quad
+keel_enforce_guidelines(stem_quad
     SCOPE ALL
     BAN_STL ON
     BAN_RAW_INTS ALL
     BAN_RAW_FLOATS ALL
     BAN_ARITHMETIC_STATIC_CAST ALL
     ALLOW_STDEXCEPT OFF
+    ALLOWED_ANGLE_PREFIXES "keel/" "stem/"
     HEADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include"
     SCAN_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    STANDALONE_HEADERS ${KEEL_QUAD_BUILD_TESTS}
+    STANDALONE_HEADERS ${STEM_QUAD_BUILD_TESTS}
     TEST_NAME test_guidelines_headers
     WARNINGS ON
-    WARNINGS_AS_ERRORS ${KEEL_QUAD_WARNINGS_AS_ERRORS}
+    WARNINGS_AS_ERRORS ${STEM_QUAD_WARNINGS_AS_ERRORS}
 )
 
 include(CMakePackageConfigHelpers)
-install(TARGETS keel_quad EXPORT keel_quadTargets
+install(TARGETS stem_quad EXPORT stem_quadTargets
     ARCHIVE DESTINATION lib
     LIBRARY DESTINATION lib
     RUNTIME DESTINATION bin
 )
-install(DIRECTORY include/keel DESTINATION include)
-install(EXPORT keel_quadTargets
-    FILE keel_quadTargets.cmake
-    NAMESPACE keel::
-    DESTINATION lib/cmake/keel_quad
+install(DIRECTORY include/stem DESTINATION include)
+install(EXPORT stem_quadTargets
+    FILE stem_quadTargets.cmake
+    NAMESPACE stem::
+    DESTINATION lib/cmake/stem_quad
 )
 configure_package_config_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/keel_quadConfig.cmake.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/keel_quadConfig.cmake"
-    INSTALL_DESTINATION lib/cmake/keel_quad
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stem_quadConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/stem_quadConfig.cmake"
+    INSTALL_DESTINATION lib/cmake/stem_quad
 )
 write_basic_package_version_file(
-    "${CMAKE_CURRENT_BINARY_DIR}/keel_quadConfigVersion.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/stem_quadConfigVersion.cmake"
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMinorVersion
 )
 install(FILES
-    "${CMAKE_CURRENT_BINARY_DIR}/keel_quadConfig.cmake"
-    "${CMAKE_CURRENT_BINARY_DIR}/keel_quadConfigVersion.cmake"
-    DESTINATION lib/cmake/keel_quad
+    "${CMAKE_CURRENT_BINARY_DIR}/stem_quadConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/stem_quadConfigVersion.cmake"
+    DESTINATION lib/cmake/stem_quad
 )
 
-if(KEEL_QUAD_BUILD_TESTS)
+if(STEM_QUAD_BUILD_TESTS)
     enable_testing()
 
     add_executable(test_quad tests/test_quad.cpp)
-    target_link_libraries(test_quad PRIVATE keel::quad)
+    target_link_libraries(test_quad PRIVATE stem::quad)
     keel_enforce_guidelines(test_quad
         SCOPE ALL
         BAN_STL ON
@@ -116,8 +119,9 @@ if(KEEL_QUAD_BUILD_TESTS)
         BAN_RAW_FLOATS ALL
         BAN_ARITHMETIC_STATIC_CAST ALL
         ALLOW_STDEXCEPT OFF
+        ALLOWED_ANGLE_PREFIXES "keel/" "stem/"
         WARNINGS ON
-        WARNINGS_AS_ERRORS ${KEEL_QUAD_WARNINGS_AS_ERRORS}
+        WARNINGS_AS_ERRORS ${STEM_QUAD_WARNINGS_AS_ERRORS}
     )
     add_test(NAME test_quad COMMAND test_quad)
 

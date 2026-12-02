@@ -10,7 +10,19 @@
 #include "keel/result.h"
 #include "keel/static_array.h"
 
-namespace keel::quad {
+namespace stem::quad {
+
+using keel::ArrayRef;
+using keel::c64;
+using keel::Error;
+using keel::f64;
+using keel::FunctionRef;
+using keel::i32;
+using keel::MutArrayRef;
+using keel::MutStridedVecRef;
+using keel::Result;
+using keel::StaticArray;
+using keel::StridedVecRef;
 
 // ============================================================================
 // 15-point Gauss-Kronrod (G7/K15) nodes and weights on [-1, 1]
@@ -149,4 +161,4 @@ using Fn3C = FunctionRef<c64(f64, f64, f64)>;
 [[nodiscard]] Error del2_strided(StridedVecRef<f64> src, f64 h,
                                  MutStridedVecRef<f64> out) noexcept;
 
-} // namespace keel::quad
+} // namespace stem::quad

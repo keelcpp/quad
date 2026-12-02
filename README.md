@@ -1,4 +1,4 @@
-# keel::quad
+# stem::quad
 
 Zero-STL C++20 numerical quadrature and discrete calculus library built on [`keel`](https://github.com/keelcpp/keel).
 
@@ -22,9 +22,9 @@ Zero-STL C++20 numerical quadrature and discrete calculus library built on [`kee
 ## Usage
 
 ```cpp
-#include <keel/quad.h>
+#include <stem/quad.h>
 
-auto r = keel::quad::integral([](keel::f64 x) { return x * x; }, 0.0, 1.0);
+auto r = stem::quad::integral([](keel::f64 x) { return x * x; }, 0.0, 1.0);
 // r.ok() == true, r.value ~= 1.0 / 3.0
 ```
 
@@ -39,7 +39,7 @@ ctest --test-dir build --output-on-failure
 `-fno-exceptions -fno-rtti` build:
 
 ```bash
-cmake -S . -B build-noeh -DCMAKE_BUILD_TYPE=Release -DKEEL_QUAD_NO_EXCEPTIONS_RTTI=ON
+cmake -S . -B build-noeh -DCMAKE_BUILD_TYPE=Release -DSTEM_QUAD_NO_EXCEPTIONS_RTTI=ON
 cmake --build build-noeh -j
 ctest --test-dir build-noeh --output-on-failure
 ```
