@@ -47,9 +47,9 @@ struct Gk15PairC64 {
 [[nodiscard]] Result<f64> adaptive_1d_f64(Fn1 fn, f64 a, f64 b, f64 abs_tol, i32 depth,
                                           i32 max_depth) {
     KEEL_TRY_ASSIGN(const Gk15PairF64 p, gk15_f64(fn, a, b));
-    const f64 err = abs(p.k - p.g);
+    const f64 err = keel::abs(p.k - p.g);
     if (!is_finite(err)) return ErrorCode::InvalidArgument;
-    const f64 eff_tol = max(abs_tol, kRoundoffFloor * abs(p.k));
+    const f64 eff_tol = max(abs_tol, kRoundoffFloor * keel::abs(p.k));
     if (err <= eff_tol) {
         return p.k;
     }
@@ -158,11 +158,11 @@ struct Gk15PairC64 {
     kxgy *= area_scale;
     gxy *= area_scale;
 
-    const f64 err_x = abs(kxy - gxky);
-    const f64 err_y = abs(kxy - kxgy);
-    const f64 err = max(abs(kxy - gxy), max(err_x, err_y));
+    const f64 err_x = keel::abs(kxy - gxky);
+    const f64 err_y = keel::abs(kxy - kxgy);
+    const f64 err = max(keel::abs(kxy - gxy), max(err_x, err_y));
     if (!is_finite(kxy) || !is_finite(err)) return ErrorCode::InvalidArgument;
-    const f64 eff_tol = max(tol, kRoundoffFloor * abs(kxy));
+    const f64 eff_tol = max(tol, kRoundoffFloor * keel::abs(kxy));
     if (err <= eff_tol) {
         return kxy;
     }
@@ -428,7 +428,7 @@ Result<f64> integral3(Fn3 fn, f64 a, f64 b, f64 c, f64 d, f64 e, f64 f, f64 abs_
     }
     if (a == b || c == d || e == f) return 0.0;
 
-    const f64 span_x = max(1.0, abs(b - a));
+    const f64 span_x = max(1.0, keel::abs(b - a));
     const f64 inner_tol = max(1e-15, (0.25 * abs_tol) / span_x);
     Error inner_err = Error::ok();
     auto outer_fn = [&](f64 x) -> f64 {
@@ -455,7 +455,7 @@ Result<c64> integral3_c64(Fn3C fn, f64 a, f64 b, f64 c, f64 d, f64 e, f64 f, f64
     }
     if (a == b || c == d || e == f) return c64(0.0, 0.0);
 
-    const f64 span_x = max(1.0, abs(b - a));
+    const f64 span_x = max(1.0, keel::abs(b - a));
     const f64 inner_tol = max(1e-15, (0.25 * abs_tol) / span_x);
     Error inner_err = Error::ok();
     auto outer_fn = [&](f64 x) -> c64 {
